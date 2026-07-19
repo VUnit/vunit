@@ -100,6 +100,13 @@ def _create_argument_parser(description=None, for_documentation=False, add_help=
     )
 
     parser.add_argument(
+        "--exclude",
+        default=None,
+        action="append",
+        help="Exclude tests matching these patterns",
+    )
+
+    parser.add_argument(
         "-l",
         "--list",
         action="store_true",

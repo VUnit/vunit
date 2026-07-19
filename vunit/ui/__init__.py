@@ -145,6 +145,10 @@ class VUnit(object):  # pylint: disable=too-many-instance-attributes, too-many-p
 
             if args.without_attributes is not None:
                 keep = keep and set(args.without_attributes).isdisjoint(attribute_names)
+
+            if args.exclude is not None:
+                keep = keep and not any(fnmatch(name, pattern) for pattern in args.exclude)
+
             return keep
 
         return test_filter

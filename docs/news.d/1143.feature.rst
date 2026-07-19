@@ -1,0 +1,1 @@
+Added a repeatable ``--exclude`` command-line option to omit matching test cases from a test run.

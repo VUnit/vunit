@@ -651,6 +651,29 @@ Listed 2 files""".splitlines()
         setup(ui)
         check_stdout(ui, "lib.tb_filter.Test 1\n" "Listed 1 tests")
 
+        ui = self._create_ui("--list", "*Test*", "--with-attributes", ".attr0", "--exclude", "*Test 1")
+        setup(ui)
+        check_stdout(ui, "lib.tb_filter.Test 2\n" "Listed 1 tests")
+
+        ui = self._create_ui("--list", "*Test*", "--exclude", "*Test 1")
+        setup(ui)
+        check_stdout(
+            ui,
+            "lib.tb_filter.Test 2\n"
+            "lib.tb_filter.Test 3\n"
+            "lib.tb_filter.Test 4\n"
+            "Listed 3 tests",
+        )
+
+        ui = self._create_ui("--list", "*Test*", "--exclude", "*Test 1", "--exclude", "*Test 3")
+        setup(ui)
+        check_stdout(
+            ui,
+            "lib.tb_filter.Test 2\n"
+            "lib.tb_filter.Test 4\n"
+            "Listed 2 tests",
+        )
+
     @with_tempdir
     def test_export_json(self, tempdir):
         tdir = Path(tempdir)
