@@ -125,24 +125,36 @@ package body checker_pkg is
     constant file_name    : in string)
     return check_result_t is
     variable check_result : check_result_t;
-    variable location : location_t := get_location(path_offset + 1, line_num, file_name);
+    variable location : location_t;
+    variable pass_visible : boolean;
   begin
     check_result.p_is_pass := is_pass;
     check_result.p_checker := checker;
     if is_pass then
+      pass_visible := is_pass_visible(checker);
       check_result.p_level := pass;
-    elsif level = null_log_level then
-      check_result.p_level := get_default_log_level(checker);
     else
-      check_result.p_level := level;
+      pass_visible := false;
+      if level = null_log_level then
+        check_result.p_level := get_default_log_level(checker);
+      else
+        check_result.p_level := level;
+      end if;
     end if;
-    check_result.p_line_num := location.line_num;
-    check_result.p_file_name := new_string_ptr(string_pool, location.file_name.all);
+    if not is_pass or pass_visible then
+      location := get_location(path_offset + 1, line_num, file_name);
+      check_result.p_line_num := location.line_num;
+      check_result.p_file_name := new_string_ptr(string_pool, location.file_name.all);
+      deallocate(location);
+    else
+      check_result.p_line_num := 0;
+      check_result.p_file_name := null_string_ptr;
+    end if;
 
     update_checker_stat(checker, is_pass);
     if is_pass then
       check_result.p_unhandled_check_id := null_unhandled_check_id;
-      if is_pass_visible(checker) then
+      if pass_visible then
         check_result.p_msg := new_string_ptr(p_std_msg(std_pass_msg, msg, std_pass_ctx));
       else
         check_result.p_msg := null_string_ptr;
@@ -152,7 +164,6 @@ package body checker_pkg is
       check_result.p_msg := new_string_ptr(string_pool, p_std_msg(std_fail_msg, msg, std_fail_ctx));
     end if;
 
-    deallocate(location);
     return check_result;
   end;
 
