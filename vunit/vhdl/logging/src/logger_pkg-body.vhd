@@ -868,23 +868,28 @@ package body logger_pkg is
     constant t_now : time := now;
     constant sequence_number : natural := get_log_count;
     variable state : natural;
-    variable location : location_t := get_location(path_offset + 1, line_num, file_name);
+    -- Location is initialised to null and resolved only when the log entry is actually emitted, since it can be
+    -- expensive, e.g. when using call paths
+    variable location : location_t := (file_name => null, line_num => 0);
   begin
     if logger = null_logger then
       core_failure("Attempt to log to uninitialized logger");
-      deallocate(location);
       return;
     end if;
 
     state := get_state(logger, log_level);
 
     if state = mocked_state then
+      location := get_location(path_offset + 1, line_num, file_name);
       mock_log(logger, msg, log_level, t_now, location.line_num, location.file_name.all);
     else
       if state = enabled_state then
         for i in 0 to num_log_handlers(logger) - 1 loop
           log_handler := get_log_handler(logger, i);
           if is_visible(logger, log_handler, log_level) then
+            if location.file_name = null then
+              location := get_location(path_offset + 1, line_num, file_name);
+            end if;
             log_to_handler(log_handler, get_full_name(logger), msg, log_level,
                            t_now, sequence_number,
                            location.line_num, location.file_name.all);
