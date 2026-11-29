@@ -216,6 +216,12 @@ package body checker_pkg is
     log_passing_check(checker);
   end;
 
+  procedure p_hidden_passing_check(checker : checker_t) is
+  begin
+    update_checker_stat(checker, is_pass => true);
+    p_count_hidden_log(get_logger(checker), pass);
+  end;
+
   procedure log_passing_check(
     checker     : checker_t;
     msg         : string;

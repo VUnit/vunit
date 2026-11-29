@@ -10,6 +10,7 @@ library vunit_lib;
 use vunit_lib.string_ops.all;
 use vunit_lib.log_levels_pkg.all;
 use vunit_lib.logger_pkg.all;
+use vunit_lib.log_handler_pkg.all;
 use vunit_lib.checker_pkg.all;
 use vunit_lib.check_pkg.all;
 use vunit_lib.run_types_pkg.all;
@@ -86,6 +87,27 @@ begin
         stat_after := get_checker_stat(my_checker);
         assert_true(stat_after = stat_before + (4, 3, 1), "Expected 4 checks, 3 fail, and 1 pass but got " & to_string(stat_after - stat_before));
         reset_checker_stat(my_checker);
+
+      elsif run("Test hidden passing checks") then
+        my_checker := new_checker("hidden_pass_checker");
+        my_logger := get_logger(my_checker);
+        -- Pass is hidden when there are no log handlers
+        set_log_handlers(my_logger, (1 to 0 => null_log_handler));
+        set_stop_count(my_logger, pass, 3);
+        stat_before := get_checker_stat(my_checker);
+
+        check(my_checker, true);
+        check_equal(my_checker, 17, 17);
+        assert_true(get_log_count(my_logger, pass) = 2, "Expected 2 pass logs but got " & integer'image(get_log_count(my_logger, pass)));
+        assert_true(get_stop_count(my_logger, pass) = 1, "Expected stop count 1 but got " & integer'image(get_stop_count(my_logger, pass)));
+
+        disable(my_logger, pass);
+        check(my_checker, true);
+        assert_true(get_log_count(my_logger, pass) = 3, "Expected 3 pass logs but got " & integer'image(get_log_count(my_logger, pass)));
+        assert_true(get_stop_count(my_logger, pass) = 1, "Expected disabled log to leave stop count at 1 but got " & integer'image(get_stop_count(my_logger, pass)));
+
+        stat_after := get_checker_stat(my_checker);
+        assert_true(stat_after = stat_before + (3, 0, 3), "Expected 3 checks, 0 fail, and 3 pass but got " & to_string(stat_after - stat_before));
 
       elsif run("Verify checker_stat_t functions and operators") then
         assert_true(stat1 = (0, 0, 0), "Expected initial stat value = (0, 0, 0)");

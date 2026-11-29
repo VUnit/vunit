@@ -143,7 +143,7 @@ impl_template = """  procedure check_equal(
             "Got " & $got_str & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;

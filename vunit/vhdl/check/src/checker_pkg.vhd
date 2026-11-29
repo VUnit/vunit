@@ -129,6 +129,10 @@ package checker_pkg is
 
   procedure p_recycle_check_result(check_result : check_result_t);
 
+  -- Same effect as passing_check(checker) but faster. Only valid when
+  -- is_pass_visible(checker) is false.
+  procedure p_hidden_passing_check(checker : checker_t);
+
   function p_std_msg(
     constant check_result : string;
     constant msg : string;

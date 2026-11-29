@@ -729,6 +729,15 @@ package body logger_pkg is
     set(log_counts, log_level_t'pos(log_level), get(log_counts, log_level_t'pos(log_level)) + 1);
   end;
 
+  procedure p_count_hidden_log(logger : logger_t; log_level : log_level_t) is
+  begin
+    -- A hidden log level is never mocked, so the state is either enabled or disabled
+    if get_state(logger, log_level) = enabled_state then
+      decrease_stop_count(logger, log_level);
+    end if;
+    count_log(logger, log_level);
+  end;
+
   procedure mock(logger : logger_t) is
   begin
     for log_level in legal_log_level_t'low to legal_log_level_t'high loop
@@ -868,8 +877,7 @@ package body logger_pkg is
     constant t_now : time := now;
     constant sequence_number : natural := get_log_count;
     variable state : natural;
-    -- Location is initialised to null and resolved only when the log entry is actually emitted, since it can be
-    -- expensive, e.g. when using call paths
+    -- Only resolved when the log entry is actually emitted since it can be expensive, e.g. when using call paths
     variable location : location_t := (file_name => null, line_num => 0);
   begin
     if logger = null_logger then

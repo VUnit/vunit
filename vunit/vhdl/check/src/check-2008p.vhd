@@ -72,7 +72,7 @@ package body check_2008p_pkg is
             "Got " & to_string(got) & " (" & to_string(to_real(got), "%f") & ")" & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -237,7 +237,7 @@ package body check_2008p_pkg is
             "Got " & to_string(got) & " (" & to_string(to_real(got), "%f") & ")" & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -402,7 +402,7 @@ package body check_2008p_pkg is
             "Got " & to_string(got) & " (" & to_string(to_real(got), "%f") & ")" & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -567,7 +567,7 @@ package body check_2008p_pkg is
             "Got " & to_string(got) & " (" & to_string(to_real(got), "%f") & ")" & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
