@@ -198,7 +198,7 @@ package body check_pkg is
       if is_pass_visible(checker) then
         passing_check(checker, p_std_msg("Check passed", msg, ""), path_offset, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -355,7 +355,7 @@ package body check_pkg is
     if is_pass_visible(checker) then
       passing_check(checker, p_std_msg("Unconditional check passed", msg, ""), path_offset, line_num, file_name);
     else
-      passing_check(checker);
+      p_hidden_passing_check(checker);
     end if;
   -- pragma translate_on
   end;
@@ -436,7 +436,7 @@ package body check_pkg is
       if is_pass_visible(checker) then
         passing_check(checker, p_std_msg("True check passed", msg, ""), path_offset, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -615,7 +615,7 @@ package body check_pkg is
       if is_pass_visible(checker) then
         passing_check(checker, p_std_msg("False check passed", msg, ""), path_offset, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -762,7 +762,7 @@ package body check_pkg is
             "Got " & boolean'image(antecedent_expr) & " -> " & boolean'image(consequent_expr) & "."),
           path_offset, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -948,7 +948,7 @@ package body check_pkg is
                                 " active and enabled clock edges."),
                         path_offset, line_num, file_name);
         else
-          passing_check(checker);
+          p_hidden_passing_check(checker);
         end if;
       end if;
     end procedure close_window;
@@ -1152,7 +1152,7 @@ package body check_pkg is
                               "Got " & to_nibble_string(expr) & " (" & to_integer_string(expr) & ")" & "."),
                       path_offset, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -1296,7 +1296,7 @@ package body check_pkg is
                               "Got " & std_logic'image(expr)(2) & "."),
                       path_offset, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -1461,7 +1461,7 @@ package body check_pkg is
                               "Got " & to_nibble_string(expr) & "."),
                       path_offset, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -1606,7 +1606,7 @@ package body check_pkg is
                               "Got " & to_nibble_string(expr) & "."),
                       path_offset, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -1768,7 +1768,7 @@ package body check_pkg is
         if is_pass_visible(checker) then
           passing_check(checker, p_std_msg("Next check passed", msg, ""), path_offset, line_num, file_name);
         else
-          passing_check(checker);
+          p_hidden_passing_check(checker);
         end if;
       else
         failing_check(checker,
@@ -1935,7 +1935,7 @@ package body check_pkg is
             if is_pass_visible(checker) then
               passing_check(checker, p_std_msg("Sequence check passed", msg, ""), path_offset, line_num, file_name);
             else
-              passing_check(checker);
+              p_hidden_passing_check(checker);
             end if;
           end if;
         end if;
@@ -2020,7 +2020,7 @@ package body check_pkg is
       if is_pass_visible(checker) then
         passing_check(checker, p_std_msg("Relation check passed", msg, context_msg), path_offset, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -2493,7 +2493,7 @@ package body check_pkg is
             "Got abs (" & real'image(got) & " - " & real'image(expected) & ") <= " & real'image(max_diff) & "."),
           path_offset, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       failing_check(
@@ -2561,7 +2561,7 @@ package body check_pkg is
             "Got " & to_nibble_string(got) & " (" & to_integer_string(got) & ")" & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -2726,7 +2726,7 @@ package body check_pkg is
             "Got " & to_nibble_string(got) & " (" & to_integer_string(got) & ")" & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -2891,7 +2891,7 @@ package body check_pkg is
             "Got " & to_string(got) & " (" & to_nibble_string(to_sufficient_unsigned(got, expected'length)) & ")" & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -3056,7 +3056,7 @@ package body check_pkg is
             "Got " & to_nibble_string(got) & " (" & to_integer_string(got) & ")" & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -3221,7 +3221,7 @@ package body check_pkg is
             "Got " & to_nibble_string(got) & " (" & to_integer_string(got) & ")" & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -3386,7 +3386,7 @@ package body check_pkg is
             "Got " & to_nibble_string(got) & " (" & to_integer_string(got) & ")" & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -3551,7 +3551,7 @@ package body check_pkg is
             "Got " & to_nibble_string(got) & " (" & to_integer_string(got) & ")" & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -3716,7 +3716,7 @@ package body check_pkg is
             "Got " & to_string(got) & " (" & to_nibble_string(to_sufficient_unsigned(got, expected'length)) & ")" & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -3881,7 +3881,7 @@ package body check_pkg is
             "Got " & to_nibble_string(got) & " (" & to_integer_string(got) & ")" & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -4046,7 +4046,7 @@ package body check_pkg is
             "Got " & to_nibble_string(got) & " (" & to_integer_string(got) & ")" & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -4211,7 +4211,7 @@ package body check_pkg is
             "Got " & to_string(got) & " (" & to_nibble_string(to_sufficient_signed(got, expected'length)) & ")" & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -4376,7 +4376,7 @@ package body check_pkg is
             "Got " & to_string(got) & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -4541,7 +4541,7 @@ package body check_pkg is
             "Got " & to_string(got) & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -4706,7 +4706,7 @@ package body check_pkg is
             "Got " & to_string(got) & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -4871,7 +4871,7 @@ package body check_pkg is
             "Got " & to_string(got) & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -5036,7 +5036,7 @@ package body check_pkg is
             "Got " & to_string(got) & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -5201,7 +5201,7 @@ package body check_pkg is
             "Got " & to_string(got) & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -5366,7 +5366,7 @@ package body check_pkg is
             "Got " & to_string(got) & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -5531,7 +5531,7 @@ package body check_pkg is
             "Got " & to_string(got) & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -5701,7 +5701,7 @@ package body check_pkg is
             "Expected " & to_nibble_string(expected) & " (" & to_integer_string(expected) & ")" & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -5821,7 +5821,7 @@ package body check_pkg is
             "Expected " & to_nibble_string(expected) & " (" & to_integer_string(expected) & ")" & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -5941,7 +5941,7 @@ package body check_pkg is
             "Expected " & to_nibble_string(expected) & " (" & to_integer_string(expected) & ")" & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;
@@ -6061,7 +6061,7 @@ package body check_pkg is
             "Expected " & to_string(expected) & "."),
           path_offset + 1, line_num, file_name);
       else
-        passing_check(checker);
+        p_hidden_passing_check(checker);
       end if;
     else
       pass := false;

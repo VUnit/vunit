@@ -433,5 +433,9 @@ package logger_pkg is
   impure function to_integer(logger : logger_t) return integer;
   impure function to_logger(value : integer) return logger_t;
 
+  -- Private
+  -- Same effect as log(logger, "", log_level) but without the cost of preparing
+  -- the log entry. Only valid when is_visible(logger, log_level) is false.
+  procedure p_count_hidden_log(logger : logger_t; log_level : log_level_t);
 
 end package;
