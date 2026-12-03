@@ -48,7 +48,7 @@ architecture a of avalon_master is
   constant av_master_read_actor : actor_t := new_actor;
   constant avmm_burst_rd_actor : actor_t := new_actor;
   constant acknowledge_queue : queue_t := new_queue;
-  constant burst_acknowledge_queue : queue_t := new_queue;
+  -- Zero denotes a single read, whose reply has no burst length.
   constant burstlen_queue : queue_t := new_queue;
 begin
 
@@ -75,9 +75,11 @@ begin
             wait until rising_edge(clk);
           end loop;
           address <= pop_std_ulogic_vector(request_msg);
+          burstcount <= std_logic_vector(to_unsigned(1, burstcount'length));
           byteenable(byteenable'range) <= (others => '1');
           read <= '1';
           push(acknowledge_queue, request_msg);
+          push(burstlen_queue, 0);
           wait until rising_edge(clk) and waitrequest = '0';
           read <= '0';
 
@@ -91,10 +93,10 @@ begin
           burstcount <= std_logic_vector(to_unsigned(burst, burstcount'length));
           byteenable(byteenable'range) <= (others => '1');
           read <= '1';
-          push(burst_acknowledge_queue, request_msg);
+          push(acknowledge_queue, request_msg);
+          push(burstlen_queue, burst);
           wait until rising_edge(clk) and waitrequest = '0';
           read <= '0';
-          push(burstlen_queue, burst);
 
         elsif msg_type = bus_write_msg then
           while rnd.Uniform(0.0, 1.0) > write_high_probability loop
@@ -127,7 +129,7 @@ begin
           end loop;
 
         elsif msg_type = wait_until_idle_msg then
-          wait until is_empty(burst_acknowledge_queue) and rising_edge(clk);
+          wait until is_empty(acknowledge_queue) and rising_edge(clk);
           handle_wait_until_idle(net, msg_type, request_msg);
 
         else
@@ -141,6 +143,7 @@ begin
 
   read_capture : process
     variable request_msg, reply_msg : msg_t;
+    variable burst : natural;
   begin
     if use_readdatavalid then
         wait until readdatavalid = '1' and not is_empty(acknowledge_queue) and rising_edge(clk);
@@ -153,28 +156,21 @@ begin
             end loop;
         end if;
     end if;
-    request_msg := pop(acknowledge_queue);
-    reply_msg := new_msg(sender => av_master_read_actor);
-    push_std_ulogic_vector(reply_msg, readdata);
-    reply(net, request_msg, reply_msg);
-    delete(request_msg);
-  end process;
-
-  burst_read_capture : process
-    variable request_msg, reply_msg : msg_t;
-    variable burst : positive;
-  begin
-    wait until readdatavalid = '1' and not is_empty(burst_acknowledge_queue) and rising_edge(clk);
     burst := pop(burstlen_queue);
-    reply_msg := new_msg(sender => avmm_burst_rd_actor);
-    push_integer(reply_msg, burst);
-    push_std_ulogic_vector(reply_msg, readdata);
-    for i in 1 to burst-1 loop
-      wait until readdatavalid = '1' and rising_edge(clk) for 1 us;
-      check_true(readdatavalid = '1', "avalon master burst readdatavalid timeout");
+    if burst = 0 then
+      reply_msg := new_msg(sender => av_master_read_actor);
       push_std_ulogic_vector(reply_msg, readdata);
-    end loop;
-    request_msg := pop(burst_acknowledge_queue);
+    else
+      reply_msg := new_msg(sender => avmm_burst_rd_actor);
+      push_integer(reply_msg, burst);
+      push_std_ulogic_vector(reply_msg, readdata);
+      for i in 1 to burst-1 loop
+        wait until readdatavalid = '1' and rising_edge(clk) for 1 us;
+        check_true(readdatavalid = '1', "avalon master burst readdatavalid timeout");
+        push_std_ulogic_vector(reply_msg, readdata);
+      end loop;
+    end if;
+    request_msg := pop(acknowledge_queue);
     reply(net, request_msg, reply_msg);
     delete(request_msg);
   end process;
