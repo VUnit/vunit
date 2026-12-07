@@ -1,0 +1,1 @@
+VHDL entity references with whitespace around the architecture name now resolve to the specified architecture.

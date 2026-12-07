@@ -613,7 +613,7 @@ entity top2 is
 end entity;
 
 architecture a of top2 is
-  for inst : comp use entity work.ent(a2);
+  for inst : comp use entity work.ent( a2 );
 begin
   inst : comp;
 end architecture;
@@ -622,6 +622,7 @@ end architecture;
 
         self.assert_compiles(ent_a1, before=top1)
         self.assert_compiles(ent_a2, before=top2)
+        self.assert_not_compiles(ent_a1, before=top2)
 
     def test_error_on_ambiguous_architecture(self):
         self.project.add_library("lib", "lib_path")

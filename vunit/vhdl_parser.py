@@ -1007,7 +1007,7 @@ class VHDLReference(object):
         return references
 
     _entity_reference_re = re.compile(
-        rf"\bentity\s+(?P<lib>{_ID_PATTERN})\.(?P<ent>{_ID_PATTERN})\s*(\((?P<arch>{_ID_PATTERN})\))?",
+        rf"\bentity\s+(?P<lib>{_ID_PATTERN})\.(?P<ent>{_ID_PATTERN})\s*(\(\s*(?P<arch>{_ID_PATTERN})\s*\))?",
         re.MULTILINE | re.IGNORECASE,
     )
 
