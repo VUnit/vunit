@@ -14,6 +14,7 @@ from .ghdl import GHDLInterface
 from .incisive import IncisiveInterface
 from .modelsim import ModelSimInterface
 from .nvc import NVCInterface
+from .xezim import XezimInterface
 from .rivierapro import RivieraProInterface
 from . import BooleanOption, ListOfStringOption, VHDLAssertLevelOption, StringOption
 
@@ -34,6 +35,7 @@ class SimulatorFactory(object):
             GHDLInterface,
             IncisiveInterface,
             NVCInterface,
+            XezimInterface,
         ] + self._extra_simulators
 
     def register_simulator(self, simulator_class):
