@@ -1,6 +1,8 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at http://mozilla.org/MPL/2.0/.
+#
+# Copyright (c) 2014-2026, Lars Asplund lars.anders.asplund@gmail.com
 
 """
 Interface for the xezim SystemVerilog simulator (Verilog/SystemVerilog only)
@@ -85,6 +87,9 @@ class XezimInterface(SimulatorInterface, ViewerMixin):
 
     @staticmethod
     def _source_flags(source_file):
+        """
+        Include directory and define flags of a source file
+        """
         flags = []
         for include_dir in source_file.include_dirs:
             flags += ["-I", str(include_dir)]
