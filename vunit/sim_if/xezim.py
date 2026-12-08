@@ -6,29 +6,40 @@
 Interface for the xezim SystemVerilog simulator (Verilog/SystemVerilog only)
 """
 
-from os import environ
+from os import environ, makedirs, remove
 from pathlib import Path
+from sys import stdout  # To avoid output catched in non-verbose mode
 import logging
+import shlex
+import subprocess
 from ..exceptions import CompileError
 from ..ostools import Process
-from . import SimulatorInterface, ListOfStringOption, check_executable
+from . import SimulatorInterface, ListOfStringOption, StringOption, check_executable
+from ._viewermixin import ViewerMixin
 
 LOGGER = logging.getLogger(__name__)
 
 
-class XezimInterface(SimulatorInterface):
+class XezimInterface(SimulatorInterface, ViewerMixin):
     """
     Interface for the xezim simulator
 
     xezim has no persistent libraries: compiling a file only parses it to
     report errors, and every simulation re-reads all source files.
+
+    xezim has no GUI of its own. With --gui the simulation writes an FST waveform that is opened in a viewer.
     """
 
     name = "xezim"
     executable = environ.get("XEZIM", "xezim")
+    supports_gui_flag = True
 
     compile_options = [ListOfStringOption("xezim.compile_flags")]
-    sim_options = [ListOfStringOption("xezim.sim_flags")]
+    sim_options = [
+        ListOfStringOption("xezim.sim_flags"),
+        StringOption("xezim.viewer_script.gui"),
+        StringOption("xezim.viewer.gui"),
+    ]
 
     @classmethod
     def from_args(cls, args, output_path, **kwargs):
@@ -37,7 +48,14 @@ class XezimInterface(SimulatorInterface):
         """
         prefix = cls.find_prefix()
         check_executable("XEZIM", prefix, cls.executable)
-        return cls(output_path=output_path, prefix=prefix)
+        return cls(
+            output_path=output_path,
+            prefix=prefix,
+            gui=args.gui,
+            viewer_fmt=args.viewer_fmt,
+            viewer_args=args.viewer_args,
+            viewer=args.viewer,
+        )
 
     @classmethod
     def find_prefix_from_path(cls):
@@ -46,8 +64,11 @@ class XezimInterface(SimulatorInterface):
         """
         return cls.find_toolchain([cls.executable])
 
-    def __init__(self, output_path, prefix):
-        SimulatorInterface.__init__(self, output_path, gui=False)
+    def __init__(self, output_path, prefix, *, gui=False, viewer_fmt=None, viewer_args="", viewer=None):
+        SimulatorInterface.__init__(self, output_path, gui)
+        if viewer_fmt not in (None, "fst"):
+            LOGGER.warning("xezim writes fst waveforms only, ignoring --viewer-fmt %s", viewer_fmt)
+        ViewerMixin.__init__(self, gui=gui, viewer=viewer, viewer_fmt="fst", viewer_args=viewer_args)
         self._prefix = prefix
         self._project = None
 
@@ -97,11 +118,30 @@ class XezimInterface(SimulatorInterface):
         if config.sim_options.get("seed") is not None:
             cmd += [f"+seed={config.sim_options['seed']}"]
         cmd += config.sim_options.get("xezim.sim_flags", [])
+
+        wave_file = None
+        if self._gui and not elaborate_only:
+            script_path = Path(output_path) / self.name
+            makedirs(script_path, exist_ok=True)
+            wave_file = script_path / f"{config.design_unit_name}.fst"
+            if wave_file.exists():
+                remove(wave_file)
+            cmd += ["--fst", str(wave_file)]
         cmd += [f.name for f in files]
 
         print(" ".join(f"'{word}'" if " " in word else word for word in cmd))
+        status = True
         try:
             Process(cmd).consume_output()
         except Process.NonZeroExitCode:
-            return False
-        return True
+            status = False
+
+        # Also after a nonzero exit: a passing VUnit test ends with $stop, which exits 1
+        if wave_file is not None:
+            viewer_cmd = [self._get_viewer(config)] + shlex.split(self._viewer_args) + [str(wave_file)]
+            init_file = config.sim_options.get("xezim.viewer_script.gui", None)
+            if init_file is not None:
+                viewer_cmd += ["--script", str(Path(init_file).resolve())]
+            stdout.write(f'{" ".join(viewer_cmd)}\n')
+            subprocess.call(viewer_cmd)
+        return status
