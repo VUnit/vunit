@@ -1448,6 +1448,15 @@ endmodule
         ui.update_test_pattern([tb[1]._source_file.name])
         check_stdout(ui, "lib1.tb0.Test 1\nlib2.tb1.all\nListed 2 tests")
 
+    def test_add_verilog_builtins_before_the_simulator_is_selected(self):
+        with mock.patch(
+            "vunit.sim_if.factory.SIMULATOR_FACTORY.select_simulator",
+            new=lambda: MockSimulator,
+        ):
+            ui = self._create_ui_real_sim()
+            ui.add_verilog_builtins()
+            self.assertEqual(ui.library("vunit_lib").name, "vunit_lib")
+
     def test_get_simulator_name(self):
         ui = self._create_ui()
         self.assertEqual(ui.get_simulator_name(), "mock")
