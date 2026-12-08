@@ -44,7 +44,7 @@ VHDL only
 *  `NVC`_: Works with versions >= 1.9.
 
 .. HINT::
-  GHDL and NVC support using `GTKWave`_ to view waveforms.
+  GHDL, NVC and xezim support using `GTKWave`_ to view waveforms.
 
 .. _Aldec Riviera-PRO: https://www.aldec.com/en/products/functional_verification/riviera-pro
 .. _Aldec Active-HDL: https://www.aldec.com/en/products/fpga_simulation/active-hdl
@@ -68,7 +68,15 @@ VHDL or SystemVerilog
     * Run ``incisive_vhdl_fixup.py`` to remove VHDL constructs that are not
       compatible with Incisive.
 
+SystemVerilog only
+^^^^^^^^^^^^^^^^^^
+
+*  `xezim`_ (**Experimental**): Works with versions that include the fixes of
+   `xezim-core#344 <https://github.com/aionhw/xezim-core/pull/344>`__. xezim has no GUI of its own,
+   ``--gui`` writes an FST waveform and opens it in a waveform viewer.
+
 .. _Mentor Graphics ModelSim/Questa: http://www.mentor.com/products/fv/modelsim/
+.. _xezim: https://github.com/aionhw/xezim
 .. _Cadence Incisive: https://www.cadence.com/content/cadence-www/global/en_US/home/tools/system-design-and-verification/simulation-and-testbench-verification/incisive-enterprise-simulator.html
 
 .. _installing_pypi:

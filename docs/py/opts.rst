@@ -51,6 +51,11 @@ The following compilation options are known.
    Extra arguments passed to Active HDL ``vcom`` command when compiling Verilog files.
    Must be a list of strings.
 
+``xezim.compile_flags``
+   Extra arguments passed to ``xezim --parse`` when checking a Verilog or SystemVerilog file,
+   for example ``["-uvm"]``.
+   Must be a list of strings.
+
 ``enable_coverage``
    Enables compilation flags needed for code coverage and tells VUnit to handle
    the coverage files created at compilation. Only used for coverage with GHDL.
@@ -258,3 +263,16 @@ The following simulation options are known.
    user from sourcing a list of scripts directly. The following is the current work
    around to sourcing multiple user TCL-files:
    ``source <path/to/script.tcl>``
+
+``xezim.sim_flags``
+   Extra arguments passed to ``xezim --simulate``, for example ``["-uvm"]``.
+   Must be a list of strings.
+
+``xezim.viewer.gui``
+   Name of waveform viewer to use. The command line argument ``--viewer`` will have
+   precedence if provided. If neither is provided, ``gtkwave`` or ``surfer`` will be
+   used.
+
+``xezim.viewer_script.gui``
+   A user defined file that is sourced after the design has been loaded in the GUI.
+   For example this can be used to configure the waveform viewer. Must be a string.
