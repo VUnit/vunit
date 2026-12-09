@@ -1104,8 +1104,11 @@ other preprocessors. Lowest value first. The order between preprocessors with th
         if self._args.changed:
             test_list = self._get_test_list_depending_on_change(test_list)
 
-        self._compile(simulator_if)
-        print()
+        if test_list.num_tests == 0:
+            LOGGER.warning("Test list is empty. Skipping compilation.")
+        else:
+            self._compile(simulator_if)
+            print()
 
         start_time = ostools.get_time()
         report = TestReport(printer=self._printer)
