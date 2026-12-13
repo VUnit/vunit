@@ -1,0 +1,1 @@
+Fixed ``CheckPreprocessor`` parsing of parenthesized and multiline ``check_relation`` expressions.
