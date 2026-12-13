@@ -23,8 +23,6 @@ class CheckPreprocessor(Preprocessor):
         self._find_quotes = re.compile(r'"|' + r"'", re.MULTILINE)
         self._find_comments = re.compile(r"--|/\*|\*/", re.MULTILINE)
         self._actual_formal = re.compile(r"=>(?P<actual>.*)", re.MULTILINE)
-        self._leading_paranthesis = re.compile(r"[\s(]*")
-        self._trailing_paranthesis = re.compile(r"[\s)]*")
 
     def run(self, code, file_name):  # pylint: disable=unused-argument
         check_relation_pattern = re.compile(r"[^a-zA-Z0-9_](?P<call>check_relation)\s*(?P<parameters>\()", re.MULTILINE)
@@ -146,46 +144,53 @@ class CheckPreprocessor(Preprocessor):
 
     def _get_relation_from_parameter(self, tokens):
         # pylint: disable=missing-docstring
-        def find_top_level_match(matches, tokens, top_level=1):
+        def strip_tokens(toks):
+            start = 0
+            end = len(toks)
+            while start < end and toks[start].value.isspace():
+                start += 1
+            while end > start and toks[end - 1].value.isspace():
+                end -= 1
+            return toks[start:end]
+
+        def find_top_level_match(matches, toks, top_level=1):
             if matches:
                 for match in matches:
-                    if not tokens[match.start()].is_quote and tokens[match.start()].level == top_level:
+                    if not toks[match.start()].is_quote and toks[match.start()].level == top_level:
                         return match
 
             return None
 
         relation = None
-        token_string = "".join([token.value for token in tokens]).strip()
+        tokens = strip_tokens(tokens)
+        token_string = "".join([token.value for token in tokens])
         actual_formal = find_top_level_match(self._actual_formal.finditer(token_string), tokens)
         if actual_formal:
-            expr = actual_formal.group("actual")
-            start = actual_formal.start("actual")
+            expr_tokens = strip_tokens(tokens[actual_formal.start("actual") :])
         else:
-            expr = token_string
-            start = 0
+            expr_tokens = tokens
 
         # VHDL only allows one relational operator at the top level of an expression.
         # This operator divides the relation between left and right. The token.level
         # is normally one for the top level but may be higher if the expression is
         # enclosed with parenthesis.
-        top_level = (
-            min(
-                [
-                    self._leading_paranthesis.match(expr).group().count("("),
-                    self._trailing_paranthesis.match(expr[::-1]).group().count(")"),
-                ]
-            )
-            + 1
-        )
-        top_level_match = find_top_level_match(self._find_operators.finditer(expr), tokens[start:], top_level)
-        if top_level_match:
-            if top_level == 1:
-                left = expr[: top_level_match.start()].strip()
-                right = expr[top_level_match.end() :].strip()
-            else:
-                left = expr[: top_level_match.start()].replace("(", "", top_level - 1).strip()
-                right = expr[: top_level_match.end() : -1].replace(")", "", top_level - 1).strip()[::-1]
+        top_level = 1
+        while (
+            len(expr_tokens) >= 2
+            and not expr_tokens[0].is_quote
+            and expr_tokens[0].value == "("
+            and not expr_tokens[-1].is_quote
+            and expr_tokens[-1].value == ")"
+            and all(token.level > top_level for token in expr_tokens[1:-1])
+        ):
+            expr_tokens = strip_tokens(expr_tokens[1:-1])
+            top_level += 1
 
+        expr = "".join([token.value for token in expr_tokens])
+        top_level_match = find_top_level_match(self._find_operators.finditer(expr), expr_tokens, top_level)
+        if top_level_match:
+            left = expr[: top_level_match.start()].strip()
+            right = expr[top_level_match.end() :].strip()
             relation = Relation(left, top_level_match.group(), right)
 
         return relation

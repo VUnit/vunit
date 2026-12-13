@@ -8,7 +8,6 @@
 Test the check preprocessor
 """
 
-
 import unittest
 from vunit.check_preprocessor import CheckPreprocessor
 
@@ -38,9 +37,7 @@ check(a /= b or c); -- Same as (a /= b) or c. Not a relation
         expected_result = """
 check_relation(a /= b, context_msg => %s);
 check(a /= b or c); -- Same as (a /= b) or c. Not a relation
-""" % make_context_msg(
-            "a", "/=", "b"
-        )
+""" % make_context_msg("a", "/=", "b")
 
         self._verify_result(code, expected_result)
 
@@ -50,9 +47,7 @@ check_relation(age("John") >= 0, "Age must not be negative.");
 """
         expected_result = """
 check_relation(age("John") >= 0, "Age must not be negative.", context_msg => %s);
-""" % make_context_msg(
-            'age("John")', ">=", "0"
-        )
+""" % make_context_msg('age("John")', ">=", "0")
 
         self._verify_result(code, expected_result)
 
@@ -63,17 +58,57 @@ check_relation(age("John") >= 0, "Age must not be negative.", context_msg => %s)
 check_relation(foo(a > b) = c);
 check_relation((a > b) = c);
 check_relation(a > (b = c));
-check_relation(( (a > b))  );"""
+check_relation(( (a > b))  );
+check_relation((a=foo));
+check_relation((a + 1) = (b + 1));
+check_relation(((a + 1) = (b + 1)));"""
 
         expected_result = """
 check_relation(foo(a > b) = c, context_msg => %s);
 check_relation((a > b) = c, context_msg => %s);
 check_relation(a > (b = c), context_msg => %s);
-check_relation(( (a > b))  , context_msg => %s);""" % (
+check_relation(( (a > b))  , context_msg => %s);
+check_relation((a=foo), context_msg => %s);
+check_relation((a + 1) = (b + 1), context_msg => %s);
+check_relation(((a + 1) = (b + 1)), context_msg => %s);""" % (
             make_context_msg("foo(a > b)", "=", "c"),
             make_context_msg("(a > b)", "=", "c"),
             make_context_msg("a", ">", "(b = c)"),
             make_context_msg("a", ">", "b"),
+            make_context_msg("a", "=", "foo"),
+            make_context_msg("(a + 1)", "=", "(b + 1)"),
+            make_context_msg("(a + 1)", "=", "(b + 1)"),
+        )
+
+        self._verify_result(code, expected_result)
+
+    def test_that_multiline_indented_relations_are_correctly_parsed(self):
+        code = """
+check_relation(
+    (a + 1) = b
+);
+check_relation(
+    "a = b" = c
+);
+check_relation(
+    expr =>
+        (a + 1) = (b + 1)
+);"""
+
+        expected_result = """
+check_relation(
+    (a + 1) = b
+, context_msg => %s);
+check_relation(
+    "a = b" = c
+, context_msg => %s);
+check_relation(
+    expr =>
+        (a + 1) = (b + 1)
+, context_msg => %s);""" % (
+            make_context_msg("(a + 1)", "=", "b"),
+            make_context_msg('"a = b"', "=", "c"),
+            make_context_msg("(a + 1)", "=", "(b + 1)"),
         )
 
         self._verify_result(code, expected_result)
