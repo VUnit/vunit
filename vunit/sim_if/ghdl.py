@@ -417,7 +417,7 @@ class GHDLInterface(SimulatorInterface, ViewerMixin):  # pylint: disable=too-man
                 self._coverage_files.add(str(Path(script_path) / f"{test_suite_name!s}.json"))
 
         try:
-            proc = Process(cmd, env=hooks.get_run_env(self, gcov_env))
+            proc = Process(cmd, cwd=self.output_path, env=hooks.get_run_env(self, gcov_env))
             proc.consume_output()
         except Process.NonZeroExitCode:
             status = False
