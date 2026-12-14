@@ -322,7 +322,7 @@ class NVCInterface(SimulatorInterface, ViewerMixin):  # pylint: disable=too-many
         status = True
 
         try:
-            proc = Process(cmd, env=hooks.get_run_env(self))
+            proc = Process(cmd, cwd=self.output_path, env=hooks.get_run_env(self))
             proc.consume_output()
         except Process.NonZeroExitCode:
             status = False
