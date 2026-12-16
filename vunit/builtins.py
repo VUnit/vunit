@@ -189,6 +189,9 @@ class Builtins(object):
         """The library of VUnit itself, created when first needed"""
         # Created when first needed since that selects the simulator
         if self._vunit_lib_ is None:
+            # Selecting the simulator creates the library, so select it before add_library does it nested
+            _ = self._simulator_class
+        if self._vunit_lib_ is None:
             self._vunit_lib_ = self._vunit_obj.add_library("vunit_lib")
         return self._vunit_lib_
 
