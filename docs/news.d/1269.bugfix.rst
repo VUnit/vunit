@@ -1,0 +1,1 @@
+Fixed "Library vunit_lib already added" when ``add_verilog_builtins`` is the first call on a new ``VUnit`` object.
