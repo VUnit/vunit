@@ -1104,7 +1104,7 @@ other preprocessors. Lowest value first. The order between preprocessors with th
         if self._args.changed:
             test_list = self._get_test_list_depending_on_change(test_list)
 
-        if test_list.num_tests == 0:
+        if self._args.minimal and test_list.num_tests == 0:
             LOGGER.warning("Test list is empty. Skipping compilation.")
         else:
             self._compile(simulator_if)
