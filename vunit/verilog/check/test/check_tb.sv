@@ -41,7 +41,7 @@ module check_tb;
    function void check_macro_output(string actual, string expected);
       assert ( actual.compare(expected) == 0) else
          begin
-            $sformat(err_msg, "CHECK_EQUAL_ERROR: Failure message not as expected.\n RECV: |%f|\n  EXP: |%f|\n", actual, expected);
+            $sformat(err_msg, "CHECK_EQUAL_ERROR: Failure message not as expected.\n RECV: |%s|\n  EXP: |%s|\n", actual, expected);
             $error(err_msg);
          end;
    endfunction;
