@@ -1053,6 +1053,66 @@ endpackage
         os.remove(self.hash_file_name_of(file2))
         self.assert_should_recompile([file2, file3])
 
+    def test_component_instantiation_dependency_found_in_other_library(self):
+        self.project.add_library("lib_a", "work_path")
+        self.project.add_library("lib_b", "work_path")
+        wrapper = self.add_source_file(
+            "lib_a",
+            "wrapper.vhd",
+            """\
+entity wrapper is
+end entity;
+
+architecture arch of wrapper is
+    component impl_module is
+    end component;
+begin
+    u_impl : component impl_module port map (a => b);
+end architecture;
+""",
+        )
+        impl_module = self.add_source_file(
+            "lib_b",
+            "impl_module.vhd",
+            """\
+entity impl_module is
+end entity;
+
+architecture arch of impl_module is
+begin
+end architecture;
+""",
+        )
+
+        dependencies = self.project.get_dependencies_in_compile_order([wrapper], implementation_dependencies=True)
+        self.assertEqual(dependencies, [impl_module, wrapper])
+
+    def test_component_instantiation_dependency_prefers_same_library(self):
+        self.project.add_library("lib_a", "work_path")
+        self.project.add_library("lib_b", "work_path")
+        top = self.add_source_file(
+            "lib_a",
+            "top.vhd",
+            """\
+entity top is
+end entity;
+
+architecture arch of top is
+begin
+    u_impl : component impl_module port map (a => b);
+end architecture;
+""",
+        )
+        contents = """\
+entity impl_module is
+end entity;
+"""
+        local = self.add_source_file("lib_a", "local.vhd", contents)
+        self.add_source_file("lib_b", "other.vhd", contents)
+
+        dependencies = self.project.get_dependencies_in_compile_order([top], implementation_dependencies=True)
+        self.assertEqual(dependencies, [local, top])
+
     def test_finds_component_instantiation_dependencies(self):
         self.project.add_library("toplib", "work_path")
         top = self.add_source_file(

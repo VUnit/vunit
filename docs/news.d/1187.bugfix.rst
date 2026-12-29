@@ -1,0 +1,1 @@
+Fixed ``--minimal`` omitting design units that are instantiated as components from another library.

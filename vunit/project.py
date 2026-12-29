@@ -374,39 +374,52 @@ See https://github.com/VUnit/vunit/issues/777 and http://vunit.github.io/hdl_lib
                     except KeyError:
                         pass
 
-    @staticmethod
-    def _find_component_design_unit_dependencies(source_file):
+    def _find_component_design_unit_dependencies(self, source_file):
         """
         Iterate over the dependencies on other design units of the source_file
         that are the result of component instantiations
+
+        The library of source_file is searched first. A component can also be bound to a
+        design unit in another library, which is used if exactly one library has a match.
         """
         for unit_name in source_file.depending_components:
-            found_component_match = False
+            file_names = self._find_component_match(source_file.library, unit_name)
 
-            try:
-                primary_unit = source_file.library.primary_design_units[unit_name]
-                yield primary_unit.source_file
+            if not file_names:
+                matches = [self._find_component_match(library, unit_name) for library in self._libraries.values()]
+                matches = [match for match in matches if match]
+                if len(matches) == 1:
+                    file_names = matches[0]
 
-                for file_name in primary_unit.architecture_names.values():
-                    yield source_file.library.get_source_file(file_name)
-            except KeyError:
-                pass
-            else:
-                found_component_match = True
-
-            try:
-                module = source_file.library.modules[unit_name]
-            except KeyError:
-                pass
-            else:
-                found_component_match = True
-                yield module.source_file
-
-            if not found_component_match:
+            if not file_names:
                 LOGGER.debug(
-                    "failed to find a matching entity/module for component '%s' ",
+                    "failed to find a unique matching entity/module for component '%s' ",
                     unit_name,
                 )
+
+            yield from file_names
+
+    @staticmethod
+    def _find_component_match(library, unit_name):
+        """
+        Return the source files in library implementing the component unit_name
+        """
+        source_files = []
+
+        try:
+            primary_unit = library.primary_design_units[unit_name]
+        except KeyError:
+            pass
+        else:
+            source_files.append(primary_unit.source_file)
+            source_files += [library.get_source_file(name) for name in primary_unit.architecture_names.values()]
+
+        try:
+            source_files.append(library.modules[unit_name].source_file)
+        except KeyError:
+            pass
+
+        return source_files
 
     def create_dependency_graph(self, implementation_dependencies=False):
         """
